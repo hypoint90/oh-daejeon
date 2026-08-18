@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오!대전 X 성심당: 확장 — Coming Soon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@500;700&family=Pretendard:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lenis/dist/lenis.min.js"></script>
+<style>
+  /* Lenis smooth-scroll recommended defaults */
+  html.lenis, html.lenis body{ height: auto; }
+  html.lenis.lenis-smooth{ scroll-behavior: auto !important; }
+  html.lenis.lenis-stopped{ overflow: hidden; }
+  /* Uses the real font only if it's installed locally on the viewer's machine
+     (Helvetica Now Extra Compressed is a paid Monotype font, not web-hosted).
+     Falls back to Oswald, a free condensed sans, otherwise. */
+  @font-face{
+    font-family: 'Helvetica-ExtraCompressed';
+    src: local('Helvetica Now Extra Compressed'),
+         local('HelveticaNowExtraCompressed-Bold'),
+         local('Helvetica-ExtraCompressed'),
+         local('HelveticaExtraCompressed');
+    font-weight: 700;
+  }
+  :root{
+    --bg: #faf8f3;
+    --ink: #171717;
+    --gray: #a3a3a3;
+    --dark: #3a3a3a;
+    --line: #cfcfcf;
+  }
+  *{ box-sizing: border-box; }
+  html,body{
+    margin:0;
+    padding:0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    overflow-x: hidden;
+    transition: background-color 0.6s ease;
+  }
+  body.bg-dark{
+    background-color: #000;
+  }
+  .wrap{
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .display{
+    font-family: 'Anton', 'Pretendard', sans-serif;
+    font-weight: 400;
+    text-transform: uppercase;
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+  }
+
+  /* ---- hero ---- */
+  .hero{ padding-top: 48px; }
+  .date{
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    margin-bottom: 155px;
+  }
+  .coming-soon{
+    font-size: clamp(2.2rem, 6vw, 4.4rem);
+    margin: 0 0 -30px;
+  }
+  .dday,
+  .timer{
+    font-family: 'Helvetica-ExtraCompressed', 'Oswald', 'Arial Narrow', sans-serif;
+    font-weight: 700;
+    font-style: normal;
+    letter-spacing: -0.01em;
+    transform: skewX(-6deg);
+    transform-origin: left;
+  }
+  .dday{
+    font-size: clamp(6rem, 16vw, 15.5rem);
+    margin: 0 0 -50px;
+  }
+  .timer{
+    font-size: clamp(4rem, 14vw, 11rem);
+    letter-spacing: -0.03em;
+    margin: 0 0 260px;
+  }
+
+  /* ---- rolling digit effect: old value slides down and out,
+     next value pushes down in from above ---- */
+  .dday .ch,
+  .timer .ch{
+    display: inline-block;
+    overflow: hidden;
+    height: 1.3em;
+    line-height: 1.3em;
+    vertical-align: top;
+  }
+  /* fixed-width digit cells: stops "h/m/s" (and D-day) from
+     shifting sideways as digits with different glyph widths change */
+  .dday .ch.digit,
+  .timer .ch.digit{
+    width: 1ch;
+  }
+  .dday .reel,
+  .timer .reel{
+    display: flex;
+    flex-direction: column;
+    transform: translateY(0);
+  }
+  .dday .reel.rolling,
+  .timer .reel.rolling{
+    transition: transform 0.45s cubic-bezier(.45,0,.2,1);
+  }
+  .dday .reel .v,
+  .timer .reel .v{
+    height: 1.3em;
+    line-height: 1.3em;
+    display: block;
+    text-align: center;
+  }
+
+  .info-row{
+    display:flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding-bottom: 20px;
+  }
+  .info-text{
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .logo-row{
+    display:flex;
+    align-items:center;
+    gap: 14px;
+  }
+  .logo-placeholder{
+    width: 120px;
+    height: 32px;
+    background: var(--gray);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.05em;
+    transition: background-color 0.6s ease, color 0.6s ease;
+  }
+  .logo-row .x{
+    font-weight: 700;
+    font-size: 15px;
+    transition: color 0.6s ease;
+  }
+  hr{
+    border: none;
+    border-top: 1px solid var(--line);
+    margin: 0;
+    transition: border-color 0.6s ease;
+  }
+
+  /* darken the elements that would otherwise stay bright against the
+     black background from the center-scroll effect */
+  body.bg-dark hr{
+    border-top-color: #2a2a2a;
+  }
+  body.bg-dark .logo-placeholder{
+    background: #262626;
+    color: #8a8a8a;
+  }
+  body.bg-dark .logo-row .x{
+    color: #8a8a8a;
+  }
+
+  /* ---- media placeholders ---- */
+  .media-placeholder{
+    width: 100%;
+    aspect-ratio: 1288 / 900;
+    background: var(--dark);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color: #d9d9d9;
+    font-family: 'Anton', 'Pretendard', sans-serif;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    letter-spacing: 0.05em;
+    margin: 60px 0;
+  }
+  .media-placeholder.video{
+    font-family: 'Pretendard', sans-serif;
+    font-weight: 700;
+    font-style: italic;
+    color: #eaeaea;
+  }
+
+  /* ---- IMG_ pinned scroll: page holds still on the image while an
+     inner text panel scrolls, then releases back to normal scroll ---- */
+  .media-pin{
+    position: relative;
+    height: 110vh;
+    margin-top: 140px;
+    margin-bottom: 0;
+    /* full-bleed: break out of .wrap's max-width/padding to span the viewport */
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+  }
+  .media-pin .media-placeholder{
+    position: sticky;
+    top: 50px;
+    height: calc(100vh - 100px);
+    margin: 0;
+    overflow: hidden;
+  }
+  .hero-image-img{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: 0;
+  }
+  /* progressive blur bands: text sharpens toward the middle of the
+     box and blurs/fades out again near the top and bottom edges */
+  .media-pin .media-placeholder::before,
+  .media-pin .media-placeholder::after{
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 32%;
+    z-index: 2;
+    pointer-events: none;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .media-pin .media-placeholder::before{
+    top: 0;
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  }
+  .media-pin .media-placeholder::after{
+    bottom: 0;
+    mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+  }
+  .media-text{
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  }
+  .media-text::-webkit-scrollbar{ display: none; }
+  .media-text-spacer{
+    /* keeps the text out of view until the box is pinned and the
+       reveal-scroll has pulled it into frame; the same spacer is
+       reused after the text so it fully exits the top before the
+       page is allowed to scroll again */
+    height: 100%;
+    flex-shrink: 0;
+  }
+  .media-text-inner{
+    max-width: 1040px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 8%;
+    color: #eaeaea;
+    font-family: 'Pretendard', sans-serif;
+    
+  }
+  .media-text-inner p{
+    font-size: clamp(1.3rem, 5.4vw, 6.7rem);
+    line-height: 2;
+    font-weight: 700;
+    margin: 0 0 1.4em;
+  }
+  .media-text-inner p:last-child{ margin-bottom: 0; }
+
+  /* ---- intro section ---- */
+  .intro{ padding-bottom: 20px; }
+  .headline{
+    font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+    font-weight: 900;
+    line-height: 1.35;
+    margin: 0 0 40px;
+  }
+  .columns{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+  }
+  .columns p{
+    font-family: 'Pretendard', sans-serif;
+    font-weight: 500;
+    font-size: 20px;
+    line-height: 1.9;
+    margin: 0 0 22px;
+  }
+  .columns p:last-child{ margin-bottom: 0; }
+
+  /* ---- poster + exhibition info section ---- */
+  .poster-section{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    margin-top: 210px;
+    margin-bottom: 260px;
+  }
+  .media-placeholder.poster{
+    aspect-ratio: 3 / 4;
+    margin: 0;
+  }
+  .poster-info{
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .info-block h3{
+    font-family: 'Pretendard', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 10px;
+  }
+  .info-block p{
+    font-family: 'Pretendard', sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.7;
+    color: #4a4a4a;
+    margin: 0;
+  }
+
+  /* ---- footer ---- */
+  .footer-decoration-wrap{
+    display: flex;
+    justify-content: center;
+    margin-top: -120px;
+    /* pulls the footer up so its opaque background covers the
+       bottom edge of the image, since the footer comes right after
+       in DOM order and paints over anything it overlaps */
+    margin-bottom: -110px;
+    position: relative;
+    z-index: 0;
+    /* full-bleed wrapper so the image can be centered against the
+       viewport rather than the (narrower) .wrap container */
+    width: 100vw;
+    left: calc(50% - 50vw);
+  }
+  .footer-decoration{
+    width: 130vw;
+    max-width: none;
+    height: auto;
+    display: block;
+  }
+  .site-footer{
+    position: relative;
+    /* above the falling-image overlay (z-index: 9999) so they pass behind it */
+    z-index: 10000;
+    margin-top: 0;
+    padding: 32px 40px;
+    background: var(--ink);
+    text-align: center;
+  }
+  .site-footer p{
+    font-family: 'Pretendard', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    color: #8a8a8a;
+    line-height: 1.8;
+    margin: 0;
+  }
+
+  /* ---- falling images: every 5s, a random ai_img/1|2|3.png drops
+     from a random x position at the top of the screen, tumbling
+     slightly, and disappears past the bottom ---- */
+  .falling-images{
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 9999;
+  }
+  .falling-img{
+    position: absolute;
+    top: -300px;
+    height: auto;
+    animation-name: fallThrough;
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.9);
+    animation-fill-mode: forwards;
+  }
+  @keyframes fallThrough{
+    from{ transform: translateY(0) rotate(var(--start-rot, 0deg)); }
+    to{ transform: translateY(calc(100vh + 300px)) rotate(var(--end-rot, 45deg)); }
+  }
+
+  @media (max-width: 720px){
+    .wrap{ padding: 0 20px; }
+    .info-row{ align-items:flex-start; }
+    .columns{ grid-template-columns: 1fr; gap: 4px; }
+    .poster-section{ grid-template-columns: 1fr; gap: 24px; }
+    .footer-decoration-wrap{ margin-bottom: -30px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="wrap hero">
+    <div class="date">2026.10.08</div>
+    <h1 class="coming-soon display">Coming Soon</h1>
+    <div class="dday display" id="dday">D-??</div>
+    <div class="timer display" id="timer">00h 00m 00s</div>
+
+    <div class="info-row">
+      <div class="info-text">
+        <p>대전대학교</p>
+        <p>커뮤니케이션 디자인학과</p>
+        <p>기획전시 &lt; 오!대전 &gt;</p>
+      </div>
+      <div class="logo-row">
+        <div class="logo-placeholder">LOGO</div>
+        <span class="x">X</span>
+        <div class="logo-placeholder">LOGO</div>
+      </div>
+    </div>
+  </div>
+  <hr>
+
+  <div class="wrap">
+    <div class="media-pin" id="imgPin">
+      <div class="media-placeholder hero-image">
+        <img class="hero-image-img" src="img_1/OxS_backgraund_img.jpg" alt="오!대전 X 성심당">
+        <div class="media-text" id="imgTextScroll">
+          <div class="media-text-spacer"></div>
+          <div class="media-text-inner">
+            <p> 오!대전 X 성심당 </p>
+            <p>Lorem ipsum dolor sit amet,</p>
+          </div>
+          <div class="media-text-spacer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap intro">
+    <h2 class="headline">
+      2026 오! 대전<br>
+      오!대전 X 성심당:<br>
+      확장<br>
+      여러분을 초대합니다.
+    </h2>
+
+    <div class="columns" style="margin-bottom: 150px;"> 
+      <div class="col">
+        <p>&lt;오!대전&gt;은 대전대학교 커뮤니케이션디자인학과에서 기획한 디자인 프로젝트로, 2016년부터 대전의 문화적 가치를 관찰하고 그 안에 담긴 의미를 담아내고 있습니다.</p>
+        <p>이 프로젝트는 지역의 현상을 단순히 기록하는 데 그치지 않고, 대전을 이루는 다양한 요소들을 새로운 시각으로 해석하여 디자인적으로 풀어냅니다. 물리적 공간에 쌓인 시간의 흔적을 가시화하고, 그 결과를 시민과 공유함으로써 우리가 살아가는 도시에 대한 이해를 넘히는 것을 목적으로 합니다.</p>
+        <p>2026년, 오!대전은 10주년을 맞이했습니다. 올해는 대전을 대표하는 로컬 브랜드 성심당의 70주년과 맞물려, 두 주체가 함께하는 공동 전시를 기획했습니다.</p>
+        <p>이번 전시의 주제는 "Expansion 확장 擴張"입니다. 대전대학교 커뮤니케이션디자인학과가 10년간 쌓아온 지역 관찰의 시간과, 성심당이 70년간 이어온 로컬 브랜드로서의 여정은 각기 다른 속도와 방식으로 대전이라는 도시를 넓혀왔습니다.</p>
+      </div>
+      <div class="col">
+        <p>오!대전은 이 두 흐름을 나란히 놓고, 대전이라는 로컬을 중심으로 축적되어 온 확장과 팽창의 궤적을 함께 조명합니다. 두 주체는 각자의 자리에서 지역을 기반으로 성장해온 발자취를 되짚는 동시에, 앞으로 나아갈 새로운 길을 함께 모색합니다.</p>
+        <p>지역 문화의 가치는 한 세대에서 다음 세대로 이어지며 새로운 의미를 만들어냅니다. 오!대전은 그 흐름 안에서 기억과 의미를 지속적으로 쌓아가며, 지역 안에서 살아가는 우리 모두의 시각 문화의 가치를 다시 바라보는 계기가 되기를 기대합니다. 10년과 70년, 서로 다른 시간이 만나 그려내는 확장의 지도 위에서, 대전은 다시 한번 새로운 길로 나아갑니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="media-placeholder video">youtube</div>
+  </div>
+
+  <div class="wrap">
+    <div class="poster-section">
+      <div class="media-placeholder poster">poster</div>
+      <div class="poster-info">
+        <div class="info-block">
+          <h3>전시일정</h3>
+          <p>2026. 10. 08. (목) ~ 10. 00</p>
+        </div>
+        <div class="info-block">
+          <h3>전시장 운영시간</h3>
+          <p>11:00 AM - 07:00 PM</p>
+        </div>
+        <div class="info-block">
+          <h3>전시장소</h3>
+          <p>대전광역시 중구 선화동 중앙로79번길<br>(구) 대전 충청남도청 본관</p>
+        </div>
+        <div class="info-block">
+          <h3>전시주최</h3>
+          <p>대전대학교 RISE사업단</p>
+        </div>
+        <div class="info-block">
+          <h3>전시주관</h3>
+          <p>대전대학교 커뮤니케이션디자인학과<br>+ 등등</p>
+        </div>
+        <div class="info-block">
+          <h3>전시후원</h3>
+          <p>대전관광공사<br>대전디자인진흥원<br>로쏘(주)성심당<br>사이에서<br>맥미해피</p>
+        </div>
+        <div class="info-block">
+          <h3>관련문의</h3>
+          <p>042) 280-2490</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-decoration-wrap">
+    <img class="footer-decoration" src="img_1/B_img_11.png" alt="">
+  </div>
+
+  <footer class="site-footer">
+    <p>Daejeon University · Dept. of Communication Design</p>
+    <p>62, Daehak-ro, Dong-gu, Daejeon, Republic of Korea (34520) · TEL : +82-42-280-2490 · FAX : +82-42-280-2495</p>
+    <p>Copyright 2025 © All Rights Reserved.</p>
+  </footer>
+
+<script>
+  var target = new Date('2026-10-08T09:00:00+09:00');
+  var ddayEl = document.getElementById('dday');
+  var timerEl = document.getElementById('timer');
+
+  function pad(n){ return String(n).padStart(2, '0'); }
+
+  function makeValueSpan(ch){
+    var v = document.createElement('span');
+    v.className = 'v';
+    v.textContent = ch === ' ' ? ' ' : ch;
+    return v;
+  }
+
+  function buildSpans(el, text){
+    el.innerHTML = '';
+    for (var i = 0; i < text.length; i++){
+      var cell = document.createElement('span');
+      cell.className = /[0-9]/.test(text[i]) ? 'ch digit' : 'ch';
+      var reel = document.createElement('span');
+      reel.className = 'reel';
+      reel.appendChild(makeValueSpan(text[i]));
+      cell.appendChild(reel);
+      el.appendChild(cell);
+    }
+    el.dataset.value = text;
+  }
+
+  // Rolls the old character down and out while the new one pushes down
+  // into place from above, like a split-flap / odometer counter.
+  function rollTo(reel, ch){
+    var oldSpan = reel.lastElementChild;
+    var newSpan = makeValueSpan(ch);
+    reel.insertBefore(newSpan, oldSpan);
+
+    reel.classList.remove('rolling');
+    reel.style.transform = 'translateY(-1.3em)';
+    void reel.offsetHeight; // reflow so the jump above isn't animated
+    reel.classList.add('rolling');
+    reel.style.transform = 'translateY(0)';
+
+    reel.addEventListener('transitionend', function handler(e){
+      if (e.propertyName !== 'transform') return;
+      reel.removeEventListener('transitionend', handler);
+      reel.classList.remove('rolling');
+      if (oldSpan.parentNode === reel) reel.removeChild(oldSpan);
+    });
+  }
+
+  function updateDigits(el, text){
+    var oldText = el.dataset.value || '';
+    if (oldText.length !== text.length || el.children.length !== text.length){
+      buildSpans(el, text);
+      return;
+    }
+    var cells = el.children;
+    for (var i = 0; i < text.length; i++){
+      if (oldText[i] !== text[i]){
+        rollTo(cells[i].querySelector('.reel'), text[i]);
+      }
+    }
+    el.dataset.value = text;
+  }
+
+  function tick(){
+    var diff = target.getTime() - Date.now();
+    if (diff < 0) diff = 0;
+
+    var totalSec = Math.floor(diff / 1000);
+    var days = Math.floor(totalSec / 86400);
+    var hours = Math.floor((totalSec % 86400) / 3600);
+    var mins = Math.floor((totalSec % 3600) / 60);
+    var secs = totalSec % 60;
+
+    var ddayText = diff <= 0 ? 'D-DAY' : (days > 10 ? 'D-??' : ('D-' + days));
+    var timerText = pad(hours) + 'h ' + pad(mins) + 'm ' + pad(secs) + 's';
+
+    updateDigits(ddayEl, ddayText);
+    updateDigits(timerEl, timerText);
+  }
+
+  tick();
+  setInterval(tick, 1000);
+
+  // background flips to black while an image placeholder sits near
+  // the vertical center of the viewport, and back to normal once it
+  // scrolls out of that center band
+  (function(){
+    var placeholders = document.querySelectorAll('.media-placeholder:not(.video):not(.poster)');
+    if (!placeholders.length || !('IntersectionObserver' in window)) return;
+
+    var centered = new Set();
+
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting) centered.add(entry.target);
+        else centered.delete(entry.target);
+      });
+      document.body.classList.toggle('bg-dark', centered.size > 0);
+    }, {
+      // shrinks the observed viewport to its middle 30% band
+      // (top 35% and bottom 35% are excluded)
+      rootMargin: '-35% 0px -35% 0px',
+      threshold: 0
+    });
+
+    placeholders.forEach(function(el){ observer.observe(el); });
+  })();
+
+  // Lenis: smooths out normal page scrolling (wheel/trackpad inertia).
+  // It animates the real window scroll position, so position:sticky
+  // and the IntersectionObserver above keep working unmodified.
+  var lenis = null;
+  if (window.Lenis){
+    lenis = new Lenis();
+    requestAnimationFrame(function raf(time){
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    });
+  }
+
+  // While the IMG_ box is pinned (sticky) in view, wheel scrolling
+  // first scrolls the text panel inside it; only once that text hits
+  // its top/bottom edge does the page itself resume scrolling.
+  // Lenis is paused for the duration of that inner-text hijack so it
+  // doesn't keep animating the page scroll underneath it, then
+  // resumed once control is handed back to normal page scrolling.
+  (function(){
+    var pin = document.getElementById('imgPin');
+    var textEl = document.getElementById('imgTextScroll');
+    if (!pin || !textEl) return;
+
+    var lenisPaused = false;
+
+    function isPinned(){
+      var r = pin.getBoundingClientRect();
+      // sticky top offset is 50px, so the box is actually stuck
+      // once the wrapper has scrolled up to that line
+      return r.top <= 50 && r.bottom > window.innerHeight;
+    }
+
+    function pauseLenis(){
+      if (lenis && !lenisPaused){ lenis.stop(); lenisPaused = true; }
+    }
+    function resumeLenis(){
+      if (lenis && lenisPaused){ lenis.start(); lenisPaused = false; }
+    }
+
+    // reset the inner text back to its starting position once the box
+    // has fully left the viewport (either direction), so it always
+    // begins hidden below the box again the next time it's scrolled to
+    if ('IntersectionObserver' in window){
+      new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          if (!entry.isIntersecting){
+            textEl.scrollTop = 0;
+          }
+        });
+      }, { threshold: 0 }).observe(pin);
+    }
+
+    // Watched every animation frame (not just on wheel ticks) so the
+    // freeze happens exactly when the box reaches the sticky point,
+    // instead of wherever Lenis's momentum has carried the page to by
+    // the time the next wheel event fires. Direction is inferred from
+    // the real scroll delta between frames so it only re-freezes when
+    // the text still has room to scroll in the direction actually
+    // being scrolled — otherwise a fully-scrolled text panel would
+    // get re-frozen every frame and the page could only creep forward.
+    if (lenis){
+      var lastScrollY = window.scrollY;
+      lenis.on('scroll', function(){
+        var currentY = window.scrollY;
+        var dir = currentY - lastScrollY;
+        lastScrollY = currentY;
+
+        if (lenisPaused || !isPinned()) return;
+
+        var atTop = textEl.scrollTop <= 0;
+        var atBottom = textEl.scrollTop + textEl.clientHeight >= textEl.scrollHeight - 1;
+        var shouldFreeze = (dir > 0 && !atBottom) || (dir < 0 && !atTop);
+
+        if (shouldFreeze) pauseLenis();
+      });
+    }
+
+    window.addEventListener('wheel', function(e){
+      if (isPinned()){
+        var atTop = textEl.scrollTop <= 0;
+        var atBottom = textEl.scrollTop + textEl.clientHeight >= textEl.scrollHeight - 1;
+        var hijack = (e.deltaY > 0 && !atBottom) || (e.deltaY < 0 && !atTop);
+
+        if (hijack){
+          pauseLenis();
+          e.preventDefault();
+          textEl.scrollTop += e.deltaY;
+          return;
+        }
+      }
+      // not hijacking this event: hand control back to Lenis/native scroll
+      resumeLenis();
+    }, { passive: false });
+  })();
+
+  // Every 5s, drop a random ai_img/1|2|3.png from a random x position
+  // at the top of the screen; it tumbles slightly as it falls through
+  // and is removed once it's past the bottom.
+  (function(){
+    var images = ['ai_img/1.png', 'ai_img/2.png', 'ai_img/3.png'];
+
+    var container = document.createElement('div');
+    container.className = 'falling-images';
+    container.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(container);
+
+    function spawn(){
+      var img = document.createElement('img');
+      img.className = 'falling-img';
+      img.src = images[Math.floor(Math.random() * images.length)];
+      img.alt = '';
+
+      var size = 250 + Math.random() * 100; // 250-350px
+      var maxLeft = Math.max(0, window.innerWidth - size);
+      var startX = Math.random() * maxLeft;
+      var duration = 1.5 + Math.random() * 1; // 5–7s, slight variety
+      var startRot = Math.random() * 40 - 20; // -20deg to 20deg
+      var endRot = startRot + (Math.random() * 200 - 100); // extra tumble
+
+      img.style.width = size + 'px';
+      img.style.left = startX + 'px';
+      img.style.setProperty('--start-rot', startRot + 'deg');
+      img.style.setProperty('--end-rot', endRot + 'deg');
+      img.style.animationDuration = duration + 's';
+
+      container.appendChild(img);
+      img.addEventListener('animationend', function(){
+        img.remove();
+      });
+    }
+
+    spawn();
+    setInterval(spawn, 5000);
+  })();
+</script>
+
+</body>
+</html>
